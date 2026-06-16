@@ -1,0 +1,56 @@
+from abc import ABC, abstractmethod
+from ex0.creatures import Creature
+from ex1.capabilities import HealCapability, TransformCapability
+from ex2.exceptions import InvalidStrategyError
+
+
+class BattleStrategy(ABC):
+    @abstractmethod
+    def is_valid(self, creature: Creature) -> bool:
+        pass
+
+    @abstractmethod
+    def act(self, creature: Creature) -> str:
+        pass
+
+
+class NormalStrategy(BattleStrategy):
+    def is_valid(self, creature: Creature) -> bool:
+        return True
+
+    def act(self, creature: Creature) -> str:
+        return creature.attack()
+
+
+class AggressiveStrategy(BattleStrategy):
+    def is_valid(self, creature: Creature) -> bool:
+        return isinstance(creature, TransformCapability)
+
+    def act(self, creature: Creature) -> str:
+        if not self.is_valid(creature):
+            raise InvalidStrategyError(f"Invalid Creature '{creature.name}'"
+                                       f" for this aggressive strategy")
+
+        actions = []
+        if isinstance(creature, TransformCapability):
+            actions.append(creature.transforme())
+            actions.append(creature.attack())
+            actions.append(creature.revert())
+        return "\n".join(actions)
+
+
+class DefensiveStrategy(BattleStrategy):
+    def is_valid(self, creature: Creature) -> bool:
+        return isinstance(creature, HealCapability)
+
+    def act(self, creature: Creature) -> str:
+        if not self.is_valid(creature):
+            raise InvalidStrategyError(f"Invalid Creature '{creature.name}'"
+                                       f" for this defensive strategy")
+
+        actions = []
+
+        if isinstance(creature, HealCapability):
+            actions.append(creature.attack())
+            actions.append(creature.heal())
+        return "\n".join(actions)
